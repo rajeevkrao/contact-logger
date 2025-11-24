@@ -3,6 +3,15 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed. Use POST.' });
   }
 
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({ error: 'Unauthorized: No token provided' });
+  }
+  const token = authHeader.substring(7); // Remove 'Bearer ' prefix
+  if (token !== process.env.AUTH_TOKEN) {
+    return res.status(401).json({ error: 'Unauthorized: Invalid token' });
+  }
+
   try {
     const log = req.body;
 
@@ -10,7 +19,7 @@ export default async function handler(req, res) {
       .map(([key, value]) => `**${key}:** ${value}`)
       .join('\n');
 
-    if(!string) {
+    if (!string) {
       return res.status(400).json({ error: 'Empty log data' });
     }
 
